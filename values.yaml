@@ -57,4 +57,3 @@ nginx:
     service:
       annotations:
         external-dns.alpha.kubernetes.io/hostname: example.com
-        purelb.io/addresses: "10.0.0.254"

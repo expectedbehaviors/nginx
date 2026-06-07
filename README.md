@@ -25,12 +25,13 @@ Key values live in `values.yaml` under `nginx.controller`:
 | **Global auth** | `config.enable-global-auth`, `global-auth-url`, `global-auth-signin`, and optionally `global-auth-response-headers`. |
 | **IP bypass** | `config.server-snippet` (allow/deny) and `config.proxy-real-ip-cidr` so `$remote_addr` is the real client. |
 | **Security headers** | `addHeaders` and `config` (e.g. `hide-headers`, `hsts-preload`). |
+| **Load balancer** | Override in your values: `service.annotations` (e.g. `purelb.io/addresses`, external-dns hostname). |
 
 To disable global auth for a specific Ingress, use the annotation `nginx.ingress.kubernetes.io/enable-global-auth: "false"` or override with `auth-url` / `auth-signin`.
 
 ## Baseline values
 
-This repo ships **placeholder values only** (`example.com`, generic private CIDRs). Override all domain, auth URL, certificate, load-balancer, and IP-bypass settings in your private values repo or Argo CD Application.
+This repo ships **placeholder values only** (`example.com`, generic private CIDRs). Override domain, auth URL, certificate, **PureLB/service annotations**, and IP-bypass settings in your private values repo or Argo CD Application.
 
 ## Upstream documentation
 
