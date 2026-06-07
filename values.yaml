@@ -3,7 +3,7 @@ nginx:
     addHeaders:
       strict-transport-security: max-age=15768000; includeSubDomains; preload
       x-frame-options: SAMEORIGIN
-      Content-Security-Policy: "frame-ancestors https://*.expectedbehaviors.com https://expectedbehaviors.com"
+      Content-Security-Policy: "frame-ancestors https://*.example.com https://example.com"
       X-Content-Type-Options: nosniff
       Referrer-Policy: strict-origin-when-cross-origin
     allowSnippetAnnotations: true
@@ -11,7 +11,6 @@ nginx:
       configmap.reloader.stakater.com/reload: nginx-ingress-controller
     autoscaling:
       enabled: true
-      #minReplicas: 3
     config:
       allow-backend-server-header: "true"
       allow-cross-namespace-resources: "true"
@@ -19,34 +18,30 @@ nginx:
       disable-ipv6-dns: "true"
       disable-ipv6: "true"
       enable-access-log-for-default-backend: "true"
-      error-log-level: info #debug
+      error-log-level: info
       error-log-path: /var/log/nginx/error.log
       force-ssl-redirect: "true"
       use-gzip: "true"
       hide-headers: "X-Powered-By,Server"
       hsts-preload: "true"
-
       enable-global-auth: "true"
-      global-auth-url: "https://auth.expectedbehaviors.com/oauth2/auth"
-      global-auth-signin: "https://auth.expectedbehaviors.com/oauth2/start?rd=https://$host$request_uri"
-      # pass through user headers from oauth2-proxy (X-Auth-Request-User, etc.)
+      global-auth-url: "https://auth.example.com/oauth2/auth"
+      global-auth-signin: "https://auth.example.com/oauth2/start?rd=https://$host$request_uri"
       global-auth-response-headers: "X-Auth-Request-User,X-Auth-Request-Email,X-Auth-Request-Preferred-Username"
-      # local network bypass: satisfy any = allow OR auth passes; so private IPs skip oauth
       use-forwarded-headers: "true"
-      # trust X-Forwarded-For from PureLB so $remote_addr = real client for allow/deny
-      proxy-real-ip-cidr: "172.20.0.0/16"
+      # Override in your values: CIDR of your load balancer so $remote_addr is the real client.
+      proxy-real-ip-cidr: "10.0.0.0/8"
+      # Override in your values: private network bypass for local auth skip.
       server-snippet: |
         satisfy any;
-        allow 172.28.254.0/24;
-        # allow 10.0.0.0/8;
-        # allow 172.16.0.0/12;
-        # allow 192.168.0.0/16;
+        allow 10.0.0.0/8;
+        allow 172.16.0.0/12;
+        allow 192.168.0.0/16;
         deny all;
-
       proxy-buffer-size: "512k"
       proxy-body-size: "64m"
       proxy-connect-timeout: "15"
-      proxy-read-timeout: "3600" # "20"
+      proxy-read-timeout: "3600"
       proxy-request-buffering: "on"
       proxy-send-timeout: "3600"
       rewrite-target: /
@@ -56,10 +51,10 @@ nginx:
       use-http2: "true"
       use-proxy-protocol: "false"
     extraArgs:
-      default-ssl-certificate: cert-manager/expectedbehaviors.com-tls
+      default-ssl-certificate: cert-manager/example.com-tls
     ingressClassResource:
       default: true
     service:
       annotations:
-        external-dns.alpha.kubernetes.io/hostname: expectedbehaviors.com
-        purelb.io/addresses: "172.20.15.254"
+        external-dns.alpha.kubernetes.io/hostname: example.com
+        purelb.io/addresses: "10.0.0.254"
