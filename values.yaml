@@ -1,0 +1,65 @@
+nginx:
+  controller:
+    addHeaders:
+      strict-transport-security: max-age=15768000; includeSubDomains; preload
+      x-frame-options: SAMEORIGIN
+      Content-Security-Policy: "frame-ancestors https://*.expectedbehaviors.com https://expectedbehaviors.com"
+      X-Content-Type-Options: nosniff
+      Referrer-Policy: strict-origin-when-cross-origin
+    allowSnippetAnnotations: true
+    annotations:
+      configmap.reloader.stakater.com/reload: nginx-ingress-controller
+    autoscaling:
+      enabled: true
+      #minReplicas: 3
+    config:
+      allow-backend-server-header: "true"
+      allow-cross-namespace-resources: "true"
+      allowSnippetAnnotations: "true"
+      disable-ipv6-dns: "true"
+      disable-ipv6: "true"
+      enable-access-log-for-default-backend: "true"
+      error-log-level: info #debug
+      error-log-path: /var/log/nginx/error.log
+      force-ssl-redirect: "true"
+      use-gzip: "true"
+      hide-headers: "X-Powered-By,Server"
+      hsts-preload: "true"
+
+      enable-global-auth: "true"
+      global-auth-url: "https://auth.expectedbehaviors.com/oauth2/auth"
+      global-auth-signin: "https://auth.expectedbehaviors.com/oauth2/start?rd=https://$host$request_uri"
+      # pass through user headers from oauth2-proxy (X-Auth-Request-User, etc.)
+      global-auth-response-headers: "X-Auth-Request-User,X-Auth-Request-Email,X-Auth-Request-Preferred-Username"
+      # local network bypass: satisfy any = allow OR auth passes; so private IPs skip oauth
+      use-forwarded-headers: "true"
+      # trust X-Forwarded-For from PureLB so $remote_addr = real client for allow/deny
+      proxy-real-ip-cidr: "172.20.0.0/16"
+      server-snippet: |
+        satisfy any;
+        allow 172.28.254.0/24;
+        # allow 10.0.0.0/8;
+        # allow 172.16.0.0/12;
+        # allow 192.168.0.0/16;
+        deny all;
+
+      proxy-buffer-size: "512k"
+      proxy-body-size: "64m"
+      proxy-connect-timeout: "15"
+      proxy-read-timeout: "3600" # "20"
+      proxy-request-buffering: "on"
+      proxy-send-timeout: "3600"
+      rewrite-target: /
+      ssl-ciphers: ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384
+      ssl-protocols: TLSv1.3
+      ssl-redirect: "true"
+      use-http2: "true"
+      use-proxy-protocol: "false"
+    extraArgs:
+      default-ssl-certificate: cert-manager/expectedbehaviors.com-tls
+    ingressClassResource:
+      default: true
+    service:
+      annotations:
+        external-dns.alpha.kubernetes.io/hostname: expectedbehaviors.com
+        purelb.io/addresses: "172.20.15.254"
