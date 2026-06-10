@@ -1,0 +1,17 @@
+apiVersion: v1
+entries:
+  nginx-ingress:
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-06-10T02:41:19.316816857Z"
+    dependencies:
+    - alias: nginx
+      name: ingress-nginx
+      repository: https://kubernetes.github.io/ingress-nginx
+      version: 4.11.3
+    digest: ab20fc7e3863778b78c6c784098b01135a4b843e94d59c273551d0648f71759a
+    name: nginx-ingress
+    urls:
+    - https://expectedbehaviors.github.io/nginx/nginx-ingress-1.0.0.tgz
+    version: 1.0.0
+generated: "2026-06-10T02:41:19.311733405Z"
